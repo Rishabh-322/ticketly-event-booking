@@ -1,0 +1,16 @@
+.git
+.github
+.env
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/.coverage
+**/htmlcov
+**/*.db*
+backend/tests
+backend/data
+prompts
+docs
+*.bundle

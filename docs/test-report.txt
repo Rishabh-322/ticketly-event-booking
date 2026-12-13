@@ -1,0 +1,15 @@
+................                                                         [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name              Stmts   Miss  Cover   Missing
+-----------------------------------------------
+app/database.py      42      4    90%   70-73
+app/main.py          90      5    94%   40, 52-54, 107
+app/schemas.py       50      0   100%
+app/security.py      17      0   100%
+app/service.py      108      1    99%   70
+-----------------------------------------------
+TOTAL               307     10    97%
+Required test coverage of 90% reached. Total coverage: 96.74%
+16 passed in 15.23s

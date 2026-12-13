@@ -1,0 +1,56 @@
+name: Ticketly CI/CD
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install backend test dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Run API tests and enforce coverage
+        working-directory: backend
+        run: python -m pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=90 --junitxml=junit.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            backend/junit.xml
+            backend/coverage.xml
+  build-and-deliver:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build frontend and backend container
+        run: docker build -t ticketly:${{ github.sha }} .
+      - name: Start disposable application
+        run: docker run -d --name ticketly-ci -p 127.0.0.1:8080:8000 -e SEED_DEMO=true -e JWT_SECRET=ci-only-not-a-production-secret-1234 ticketly:${{ github.sha }}
+      - name: Smoke test the running container
+        run: bash scripts/smoke-test.sh http://127.0.0.1:8080
+      - name: Print container logs
+        if: always()
+        run: docker logs ticketly-ci || true
+      - name: Package tested container for delivery
+        if: github.event_name != 'pull_request'
+        run: docker save ticketly:${{ github.sha }} | gzip > ticketly-image.tar.gz
+      - name: Publish deployable build artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticketly-image
+          path: ticketly-image.tar.gz
+          retention-days: 7
+      - name: Cleanup
+        if: always()
+        run: docker rm -f ticketly-ci || true
