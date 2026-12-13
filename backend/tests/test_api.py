@@ -126,3 +126,38 @@ def test_delete_with_booking_preserves_history(setup):
     booking=book(c,a,e['id'],1).json()
     assert c.delete(f"/api/events/{e['id']}",headers=admin).status_code==409
     assert c.get('/api/bookings/me',headers=a).json()[0]['id']==booking['id']
+
+
+def test_price_snapshot_after_event_edit(setup):
+    c, admin, a, _=setup; e=event(c,admin); eid=e['id']
+    assert book(c,a,eid,2).status_code==201
+    payload={k:e[k] for k in ('event_code','name','venue','category','date_time','ticket_price','seats_available')}
+    payload.update(ticket_price=999,seats_available=3)
+    assert c.put(f'/api/events/{eid}',headers=admin,json=payload).status_code==200
+    assert c.get('/api/bookings/me',headers=a).json()[0]['total_price']==251
+
+
+def test_missing_and_invalid_resources(setup):
+    c, admin, a, _=setup
+    assert book(c,a,999,1).status_code==404
+    assert c.post('/api/bookings/999/cancel',headers=a).status_code==404
+    assert c.post('/api/auth/register',json={'email':'invalid','password':'Password123!','name':'Test'}).status_code==422
+    assert c.get('/api/events/search',headers=a,params={'date_from':'2027-01-01T00:00:00'}).status_code==422
+    e=event(c,admin)
+    assert c.post(f"/api/events/{e['id']}/add-seats",headers=admin,json={'seats':0}).status_code==422
+    payload={k:e[k] for k in ('event_code','name','venue','category','date_time','ticket_price','seats_available')}
+    payload['date_time']='2027-01-01T00:00:00'
+    assert c.post('/api/events',headers=admin,json=payload).status_code==422
+
+
+def test_persistent_database_across_app_restarts(tmp_path):
+    opts=dict(db_path=tmp_path/'persistent.db',secret='test-secret-long-enough-for-hs256-1234',admin_email='admin@example.com',admin_password='AdminPass123!',seed_demo=False)
+    with TestClient(create_app(**opts)) as c:
+        assert c.post('/api/auth/register',json={'email':'a@example.com','password':'Password123!','name':'Persistent'}).status_code==201
+        admin=auth(c.post('/api/auth/login',json={'email':'admin@example.com','password':'AdminPass123!'}).json()['access_token'])
+        e=event(c,admin)
+        a=auth(c.post('/api/auth/login',json={'email':'a@example.com','password':'Password123!'}).json()['access_token'])
+        assert book(c,a,e['id'],2).status_code==201
+    with TestClient(create_app(**opts)) as c:
+        assert seats(c,a,e['id'])==3
+        assert c.get('/api/bookings/me',headers=a).json()[0]['tickets']==2

@@ -28,8 +28,12 @@ CREATE INDEX IF NOT EXISTS bookings_event ON bookings(event_id);
 '''
 
 
+def utc_iso(value):
+    return value.astimezone(timezone.utc).isoformat(timespec='microseconds')
+
+
 def utc_now():
-    return datetime.now(timezone.utc).isoformat(timespec='microseconds')
+    return utc_iso(datetime.now(timezone.utc))
 
 
 class Database:
@@ -65,5 +69,5 @@ class Database:
             if seed_demo and not conn.execute('SELECT id FROM events LIMIT 1').fetchone():
                 rows = [('EV-JAZZ','Midnight Jazz Sessions','The Blue Room, Bengaluru','concert',7,89900,45),('EV-TECH','Future of Technology Summit','Bangalore International Centre','conference',12,149900,120),('EV-SPORT','City Football Finals','Kanteerava Stadium','sports',15,49900,80),('EV-STAGE','Stories Under the Stars','Ranga Shankara','theatre',20,69900,24),('EV-ART','The Makers Market','Cubbon Park','exhibition',25,19900,100),('EV-MUSIC','Indie Sound Festival','Palace Grounds','concert',30,119900,0)]
                 for code,name,venue,category,days,price,seats in rows:
-                    date=(datetime.now(timezone.utc)+timedelta(days=days)).replace(hour=13,minute=30,second=0,microsecond=0).isoformat(timespec='microseconds')
+                    date=utc_iso((datetime.now(timezone.utc)+timedelta(days=days)).replace(hour=13,minute=30,second=0,microsecond=0))
                     conn.execute('INSERT INTO events(event_code,name,venue,category,date_time,price_cents,seats_available) VALUES(?,?,?,?,?,?,?)',(code,name,venue,category,date,price,seats))

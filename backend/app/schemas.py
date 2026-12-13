@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from .database import utc_iso
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True,min_length=1,max_length=160)]
 PositiveInt = Annotated[int, Field(strict=True,ge=1,le=1_000_000)]
@@ -56,7 +57,7 @@ class EventInput(Input):
         return value.astimezone(timezone.utc)
 
     def db_values(self):
-        return (self.event_code,self.name,self.venue,self.category,self.date_time.isoformat(timespec='microseconds'),int(self.ticket_price*100),self.seats_available)
+        return (self.event_code,self.name,self.venue,self.category,utc_iso(self.date_time),int(self.ticket_price*100),self.seats_available)
 
 
 class BookInput(Input):

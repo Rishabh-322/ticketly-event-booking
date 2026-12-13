@@ -1,8 +1,7 @@
 """Business operations. Every inventory mutation occurs within one transaction."""
 import sqlite3
-from datetime import timezone
 from fastapi import HTTPException
-from .database import utc_now
+from .database import utc_now, utc_iso
 from .security import hash_password, verify_password
 
 
@@ -31,9 +30,10 @@ class TicketService:
         self.db=db
 
     def register(self, data):
+        password_hash = hash_password(data.password)
         try:
             with self.db.connection(write=True) as c:
-                cursor=c.execute('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)',(data.name,data.email,hash_password(data.password),'user'))
+                cursor=c.execute('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)',(data.name,data.email,password_hash,'user'))
                 return {'id':cursor.lastrowid,'name':data.name,'email':data.email,'role':'user'}
         except sqlite3.IntegrityError:
             fail(409,'Email already registered')
@@ -68,7 +68,7 @@ class TicketService:
                 if field=='date_time':
                     if value.tzinfo is None:
                         fail(422,'Search dates must include a timezone')
-                    value=value.astimezone(timezone.utc).isoformat(timespec='microseconds')
+                    value=utc_iso(value)
                 else:
                     value=int(value*100)
                 conditions.append(f'{field} {operator} ?'); values.append(value)
