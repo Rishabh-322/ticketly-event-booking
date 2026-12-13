@@ -1,3 +1,6 @@
+Executed in generation environment (not a fresh pinned dependency install).
+Python 3.13.5; FastAPI 0.128.2; Pydantic 2.13.5; PyJWT 2.13.0; pytest 9.0.2; httpx 0.28.1; coverage 7.13.3.
+
 ................                                                         [100%]
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.13.5-final-0 ________________

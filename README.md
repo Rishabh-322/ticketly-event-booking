@@ -127,7 +127,13 @@ GitHub Pages only hosts static files and cannot run FastAPI or SQLite. This proj
 
 ## Screenshots
 
-Add screenshots of the locally running app before submission: dashboard, booking history and administrator controls. See [capture instructions](docs/screenshots/README.md). No mock screenshots are represented as real execution evidence.
+Capture real screenshots of the running application and save them using the names below. See [capture instructions](docs/screenshots/README.md). These image links will render on GitHub after the screenshots are added.
+
+| Dashboard | Booking history |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Booking history](docs/screenshots/bookings.png) |
+
+![Administrator controls](docs/screenshots/admin.png)
 
 ## My AI Usage
 
