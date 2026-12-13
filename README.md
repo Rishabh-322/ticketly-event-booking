@@ -1,5 +1,8 @@
 # Ticketly — Event Ticket Booking System
 
+[![CI/CD](https://github.com/Rishabh-322/ticketly-event-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/Rishabh-322/ticketly-event-booking/actions/workflows/ci.yml)
+
+
 A full-stack event booking kata with secure user and admin workflows, a persistent SQLite database and an automated delivery pipeline. Built for the Incubyte Event Ticket Booking System assessment.
 
 ## Features
